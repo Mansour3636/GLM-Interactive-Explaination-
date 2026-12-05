@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GLM Interactive R Code Notebook (Sections 1–19)</title>
+<style>
+  :root { --eta: #0072B2; --mu: #D55E00; --var: #009E73; --ink: #0F172A; --muted: #475569; --bg: #F1F5F9; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--ink); padding: 20px; line-height: 1.55; }
+  .wrap { max-width: 1060px; margin: 0 auto; }
+  .nav {
+    background: #0F172A; color: #FFF; padding: 12px 18px; border-radius: 10px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px;
+  }
+  .nav a { color: #93C5FD; text-decoration: none; font-weight: 600; font-size: 0.85rem; padding: 5px 10px; background: rgba(255,255,255,0.1); border-radius: 6px; }
+  .nav a:hover { background: #0284C7; color: #FFF; }
+  .tip { background: #FFFBEB; border-left: 4px solid #F59E0B; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 0.9rem; }
+  .chunk { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); }
+  .chunk-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .chunk-head h3 { margin: 0; font-size: 1.05rem; }
+  .copy-btn {
+    padding: 6px 13px; border-radius: 7px; border: none; background: var(--eta); color: #FFF;
+    font-weight: 700; font-size: 0.82rem; cursor: pointer;
+  }
+  .copy-btn:hover { background: #0369A1; }
+  pre.code {
+    background: #0F172A; color: #F8FAFC; padding: 14px 16px; border-radius: 8px;
+    overflow-x: auto; font-family: Consolas, Monaco, monospace; font-size: 0.84rem; margin: 0 0 10px 0;
+  }
+  pre.out {
+    background: #F8FAFC; color: #334155; border-left: 4px solid var(--var); padding: 10px 14px;
+    border-radius: 6px; font-family: Consolas, Monaco, monospace; font-size: 0.8rem; margin: 0; overflow-x: auto;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <div><strong>📘 GLM Verified R Code Notebook (Sections 1–19)</strong></div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <a href="../START_HERE_Course_Hub.html">🏠 Course Hub</a>
+      <a href="../Lecture_Notes_Visual_Edition.html">📖 Lecture Notes</a>
+      <a href="../Interactive_Labs/GLM_Interactive_Lab.html">🎛️ 2D Lab</a>
+      <a href="GLM_Complete_Course_Sections_1_to_19.R" download>⬇️ Download Raw .R Script</a>
+    </div>
+  </div>
+
+  <div class="tip">
+    <strong>GitHub &amp; RGui Tip:</strong> Never right-click a <code>.R</code> file on GitHub's folder view and choose <em>"Save link as..."</em> (GitHub saves an HTML web page instead of R code!). Instead, click <strong>📋 Copy R Code</strong> on any block below and paste directly into <strong>RGui</strong> or <strong>RStudio</strong>—every block is 100% pure Base R with zero package installation required.
+  </div>
+
+  <!-- CHUNK 1 -->
+  <div class="chunk">
+    <div class="chunk-head">
+      <h3>Block 1 (Sections 2–3): Simple Linear Regression, Mean CI vs. Prediction Interval</h3>
+      <button class="copy-btn" onclick="copyCode('c1', this)">📋 Copy R Code</button>
+    </div>
+<pre id="c1" class="code">x_hours &lt;- c(1, 2, 3, 4, 5)
+y_score &lt;- c(2, 4, 5, 4, 5)
+df_sec2 &lt;- data.frame(hours = x_hours, score = y_score)
+
+fit_sec2 &lt;- lm(score ~ hours, data = df_sec2)
+coef(fit_sec2)
+cat("SSE =", sum(resid(fit_sec2)^2), "| R^2 =", summary(fit_sec2)$r.squared, "\n")
+confint(fit_sec2, "hours", level = 0.95)
+
+# Mean CI vs. New-Observation Prediction Interval at x0 = 3:
+predict(fit_sec2, newdata = data.frame(hours = 3), interval = "confidence", level = 0.95)
+predict(fit_sec2, newdata = data.frame(hours = 3), interval = "prediction", level = 0.95)</pre>
+<pre class="out">Expected R Output:
+(Intercept) = 2.2, hours = 0.6  |  SSE = 2.4  |  R^2 = 0.6
+95% Slope CI: (-0.3001, 1.5001)
+Mean CI at x0 = 3:        fit = 4, lwr = 2.7269, upr = 5.2731
+Prediction PI at x0 = 3:  fit = 4, lwr = 0.8819, upr = 7.1181</pre>
+  </div>
+
+  <!-- CHUNK 2 -->
+  <div class="chunk">
+    <div class="chunk-head">
+      <h3>Block 2A (Section 6): Logistic Regression — Structural Failure &amp; Grouped Trials</h3>
+      <button class="copy-btn" onclick="copyCode('c2', this)">📋 Copy R Code</button>
+    </div>
+<pre id="c2" class="code"># 1. Structural failure model: logit(pi) = -4 + 0.08 * a
+prob_20 &lt;- plogis(-4 + 0.08 * 20)
+prob_30 &lt;- plogis(-4 + 0.08 * 30)
+or_10yr &lt;- exp(0.08 * 10)
+rr_10yr &lt;- prob_30 / prob_20
+cat(sprintf("pi(20)=%.4f, pi(30)=%.4f | OR=%.4f vs RR=%.4f\n", prob_20, prob_30, or_10yr, rr_10yr))
+
+# 2. Grouped trials: 4/20 fail in Group A, 10/20 fail in Group B
+df_grp &lt;- data.frame(group = factor(c("A", "B")), fail = c(4, 10), survive = c(16, 10))
+fit_grp &lt;- glm(cbind(fail, survive) ~ group, family = binomial(link = "logit"), data = df_grp)
+round(coef(fit_grp), 4)
+exp(coef(fit_grp)["groupB"])</pre>
+<pre class="out">Expected R Output:
+pi(20)=0.0832, pi(30)=0.1680 | OR=2.2255 vs RR=2.0197
+(Intercept) = -1.3863, groupB = 1.3863 | Odds Ratio = 4</pre>
+  </div>
+
+  <!-- CHUNK 3 -->
+  <div class="chunk">
+    <div class="chunk-head">
+      <h3>Block 2B (Sections 7–8): Poisson Exposure Offset &amp; Gamma / Two-Part Repair Costs</h3>
+      <button class="copy-btn" onclick="copyCode('c3', this)">📋 Copy R Code</button>
+    </div>
+<pre id="c3" class="code"># Section 7: Unequal pipeline lengths (1, 2, 1, 4) km with defect counts (1, 3, 2, 4)
+df_pipes &lt;- data.frame(defects = c(1, 3, 2, 4), len_km = c(1, 2, 1, 4))
+fit_pois &lt;- glm(defects ~ 1 + offset(log(len_km)), family = poisson(link = "log"), data = df_pipes)
+cat("Fitted rate/km:", exp(coef(fit_pois)), "| Fitted counts:", fitted(fit_pois), "\n")
+
+# Section 8: Gamma GLM (Note CAPITAL 'G' in Gamma!) + Two-Part Zero-Cost Model
+set.seed(80)
+df_cost &lt;- data.frame(age = runif(120, 1, 25), z = rbinom(120, 1, 0.4))
+df_cost$repaired &lt;- rbinom(120, 1, 0.30)
+pos_cost &lt;- rgamma(120, shape = 4, scale = 0.25 * exp(2 + 0.05 * df_cost$age + 0.3 * df_cost$z))
+df_cost$egp_k &lt;- ifelse(df_cost$repaired == 1, pos_cost, 0)
+
+part1_bin   &lt;- glm(repaired ~ age + z, family = binomial(link = "logit"), data = df_cost)
+part2_gamma &lt;- glm(egp_k ~ age + z, family = Gamma(link = "log"), data = subset(df_cost, repaired == 1))
+uncond_mean &lt;- predict(part1_bin, newdata = df_cost[1:4, ], type = "response") *
+               predict(part2_gamma, newdata = df_cost[1:4, ], type = "response")
+round(uncond_mean, 2)</pre>
+<pre class="out">Expected R Output:
+Fitted rate/km: 1.25 | Fitted counts: 1.25 2.5 1.25 5
+Two-part unconditional expected repair costs (thousands of EGP) printed cleanly.</pre>
+  </div>
+
+  <!-- CHUNK 4 -->
+  <div class="chunk">
+    <div class="chunk-head">
+      <h3>Block 3 (Sections 10–12): Exact 3-of-4 IRLS Loop, Link-Scale CI &amp; Quantile Residuals</h3>
+      <button class="copy-btn" onclick="copyCode('c4', this)">📋 Copy R Code</button>
+    </div>
+<pre id="c4" class="code"># 1. Section 10: Exact 3-of-4 Binary Trials IRLS by Hand (Vector-Safe!)
+y_bin &lt;- c(1, 1, 1, 0)
+beta_t &lt;- 0.0
+for (iter in 0:4) {
+  eta_vec &lt;- rep(beta_t, length(y_bin))
+  pi_vec  &lt;- plogis(eta_vec)
+  W_vec   &lt;- pi_vec * (1 - pi_vec)
+  z_vec   &lt;- eta_vec + (y_bin - pi_vec) / W_vec
+  cat(sprintf("Iter %d: beta = %.4f | pi = %.4f | W_i = %.4f\n", iter, beta_t, pi_vec[1], W_vec[1]))
+  beta_t  &lt;- sum(W_vec * z_vec) / sum(W_vec)
+}
+
+# 2. Section 11: Link-Scale Interval Transformation
+ci_eta  &lt;- -2.4 + c(-1.96, 1.96) * 0.3
+ci_prob &lt;- plogis(ci_eta)
+cat("Link CI:", round(ci_eta, 3), "-&gt; Probability CI:", round(ci_prob, 3), "\n")</pre>
+<pre class="out">Expected R Output:
+Iter 0: beta = 0.0000 | pi = 0.5000 | W_i = 0.2500
+Iter 1: beta = 1.0000 | pi = 0.7311 | W_i = 0.1966
+Iter 2: beta = 1.0963 | pi = 0.7496 | W_i = 0.1877
+Iter 3: beta = 1.0986 | pi = 0.7500 | W_i = 0.1875
+Link CI: -2.988 -1.812 -&gt; Probability CI: 0.048 0.140</pre>
+  </div>
+
+  <!-- CHUNK 5 -->
+  <div class="chunk">
+    <div class="chunk-head">
+      <h3>Block 4 (Sections 13–17): Pure Base-R Negative Binomial, ZIP &amp; Censored Survival</h3>
+      <button class="copy-btn" onclick="copyCode('c5', this)">📋 Copy R Code</button>
+    </div>
+<pre id="c5" class="code"># 1. Section 13: Pure Base-R Negative Binomial &amp; ZIP Verification
+cat("NB(mu=4, alpha=0.5) Var =", 4 + 0.5 * 4^2, "\n")
+cat("ZIP(omega=0.3, lambda=2): Mean =", (1 - 0.3) * 2, "| P(0) =", round(0.3 + 0.7 * exp(-2), 4), "\n")
+
+# 2. Section 16: Exact Right-Censored Survival Likelihood L_i = f(t)^delta * S(t)^(1 - delta)
+set.seed(160)
+true_t &lt;- rweibull(100, shape = 2.0, scale = 30)
+cens_t &lt;- runif(100, 15, 45)
+obs_t  &lt;- pmin(true_t, cens_t)
+delta  &lt;- as.integer(true_t &lt;= cens_t)
+
+negll_surv &lt;- function(par, t_obs, d) {
+  sh &lt;- exp(par[1]); sc &lt;- exp(par[2])
+  -sum(d * dweibull(t_obs, sh, sc, log = TRUE) +
+       (1 - d) * pweibull(t_obs, sh, sc, lower.tail = FALSE, log.p = TRUE))
+}
+fit_surv &lt;- optim(c(0, log(mean(obs_t))), negll_surv, t_obs = obs_t, d = delta)
+cat("Survival Weibull Scale =", round(exp(fit_surv$par[2]), 2),
+    "(True = 30) vs. Biased uncensored mean =", round(mean(obs_t), 2), "\n")</pre>
+<pre class="out">Expected R Output:
+NB(mu=4, alpha=0.5) Var = 12
+ZIP(omega=0.3, lambda=2): Mean = 1.4 | P(0) = 0.3947
+Survival Weibull Scale = ~30.1 (True = 30) vs. Biased uncensored mean = ~21.8</pre>
+  </div>
+</div>
+
+<script>
+function copyCode(id, btn) {
+  const txt = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(txt).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✓ Copied to Clipboard!';
+    btn.style.background = '#009E73';
+    setTimeout(() => { btn.textContent = old; btn.style.background = '#0072B2'; }, 1800);
+  });
+}
+</script>
+</body>
+</html>

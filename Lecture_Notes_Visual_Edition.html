@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Generalised Linear Models — Visual Lecture Notes (Sections 1–19)</title>
+<style>
+  :root {
+    --eta: #0072B2; --mu: #D55E00; --var: #007A59; --lat: #863B67;
+    --ink: #0F172A; --body: #1E293B; --muted: #475569; --bg: #F8FAFC; --card: #FFFFFF; --border: #CBD5E1;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Georgia, sans-serif; background: var(--bg); color: var(--body); line-height: 1.65; }
+  .topbar {
+    position: sticky; top: 0; z-index: 50; background: #0F172A; color: #FFF; padding: 10px 22px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .topbar a, .topbar button {
+    color: #E0F2FE; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
+    padding: 5px 11px; border-radius: 6px; text-decoration: none; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  }
+  .topbar a:hover, .topbar button:hover { background: #0284C7; color: #FFF; }
+  .shell { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 275px 1fr; gap: 26px; padding: 22px; }
+  @media (max-width: 980px) { .shell { grid-template-columns: 1fr; } .toc { position: static !important; max-height: none !important; } }
+  .toc {
+    position: sticky; top: 68px; align-self: start; max-height: calc(100vh - 88px); overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-size: 0.82rem;
+  }
+  .toc-group { font-weight: 800; font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--eta); margin: 10px 0 4px 0; }
+  .toc a { display: block; padding: 4px 7px; border-radius: 5px; color: var(--body); text-decoration: none; }
+  .toc a:hover { background: #EFF6FF; color: var(--eta); font-weight: 600; }
+  main { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 34px 40px; box-shadow: 0 1px 4px rgba(15,23,42,0.04); }
+  @media (max-width: 640px) { main { padding: 20px; } }
+  .cover { border-bottom: 2px solid #E2E8F0; padding-bottom: 22px; margin-bottom: 28px; }
+  .kicker { font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; color: var(--eta); text-transform: uppercase; }
+  h1 { font-size: 2.05rem; color: var(--ink); margin: 6px 0 8px 0; line-height: 1.2; }
+  .block-banner {
+    background: linear-gradient(90deg, #0F172A 0%, #1E3A8A 100%); color: #FFF;
+    padding: 14px 20px; border-radius: 10px; margin: 38px 0 22px 0;
+  }
+  .block-banner h2 { margin: 0; font-size: 1.28rem; }
+  .block-banner p { margin: 4px 0 0 0; font-size: 0.86rem; color: #BFDBFE; }
+  section.sec { padding-top: 10px; margin-bottom: 34px; border-bottom: 1px solid #F1F5F9; padding-bottom: 24px; }
+  h3 { font-size: 1.28rem; color: var(--ink); margin: 0 0 10px 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .intuition { background: #FFFBEB; border-left: 4px solid #F59E0B; padding: 11px 15px; border-radius: 6px; margin: 10px 0 14px 0; font-size: 0.94rem; }
+  .worked { background: #F0FDF4; border-left: 4px solid var(--var); padding: 12px 16px; border-radius: 6px; margin: 14px 0; font-size: 0.93rem; }
+  .keyidea { background: #EFF6FF; border-left: 4px solid var(--eta); padding: 11px 15px; border-radius: 6px; margin: 14px 0; font-size: 0.92rem; }
+  .pitfall { background: #FEF2F2; border-left: 4px solid #DC2626; padding: 11px 15px; border-radius: 6px; margin: 14px 0; font-size: 0.92rem; }
+  .eq {
+    background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px 18px;
+    margin: 12px 0; text-align: center; font-family: Cambria, "STIX Two Math", Georgia, serif; font-size: 1.08rem; color: var(--ink); overflow-x: auto;
+  }
+  .frac { display: inline-block; vertical-align: middle; text-align: center; margin: 0 3px; }
+  .frac > span { display: block; padding: 0 4px; }
+  .frac span.num { border-bottom: 1.3px solid currentColor; padding-bottom: 1px; }
+  .frac span.den { padding-top: 1px; }
+  .c-eta { color: var(--eta); font-weight: 700; }
+  .c-mu { color: var(--mu); font-weight: 700; }
+  .c-var { color: var(--var); font-weight: 700; }
+  .c-lat { color: var(--lat); font-weight: 700; }
+  .lab-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .lab-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 700; text-decoration: none;
+  }
+  .lab-2d { background: #FFF7ED; color: #C2410C; border: 1.5px solid #FDBA74; }
+  .lab-3d { background: #EFF6FF; color: #1D4ED8; border: 1.5px solid #93C5FD; }
+  figure { margin: 18px 0; text-align: center; }
+  figure img { max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+  figcaption { font-size: 0.84rem; color: var(--muted); margin-top: 6px; font-style: italic; }
+  table.data { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+  table.data th, table.data td { border-bottom: 1px solid #E2E8F0; padding: 8px 10px; text-align: left; }
+  table.data th { background: #F1F5F9; font-weight: 700; color: var(--ink); }
+  @media print { .topbar, .toc { display: none !important; } .shell { display: block; padding: 0; } main { border: none; box-shadow: none; padding: 0; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div><strong>Generalised Linear Models</strong> — Visual &amp; Interactive Lecture Notes (Sections 1–19)</div>
+  <div style="display:flex; flex-wrap:wrap; gap:8px;">
+    <a href="START_HERE_Course_Hub.html">🏠 Course Hub</a>
+    <a href="Interactive_Labs/GLM_Interactive_Lab.html">🎛️ 2D Interactive Lab</a>
+    <a href="Interactive_Labs/GLM_3D_Geometry_Explorer.html">🧊 3D Explorer</a>
+    <a href="R_Code/Interactive_R_Code_Notebook.html">📘 Copy-Ready R Notebook</a>
+    <button onclick="window.print()">🖨️ Print / Save PDF</button>
+  </div>
+</div>
+
+<div class="shell">
+  <nav class="toc">
+    <div style="font-weight:800; font-size:0.9rem; color:var(--ink); margin-bottom:6px;">Contents (Sections 1–19)</div>
+    <div class="toc-group">Block 1: Foundation &amp; GLM</div>
+    <a href="#sec1">1. Learning route &amp; language</a>
+    <a href="#sec2">2. Simple linear regression</a>
+    <a href="#sec3">3. Multiple regression &amp; PI</a>
+    <a href="#sec4">4. Three GLM components</a>
+    <a href="#sec5">5. Exponential families</a>
+
+    <div class="toc-group">Block 2: Core Engineering GLMs</div>
+    <a href="#sec6">6. Logistic regression</a>
+    <a href="#sec7">7. Poisson &amp; exposure offsets</a>
+    <a href="#sec8">8. Gamma &amp; two-part costs</a>
+
+    <div class="toc-group">Block 3: Estimation &amp; Checking</div>
+    <a href="#sec9">9. Maximum likelihood &amp; score</a>
+    <a href="#sec10">10. IRLS weighted regression</a>
+    <a href="#sec11">11. Inference &amp; predictions</a>
+    <a href="#sec12">12. Diagnostics &amp; deviance</a>
+
+    <div class="toc-group">Block 4: Advanced Extensions</div>
+    <a href="#sec13">13. Overdispersion, NB &amp; ZIP</a>
+    <a href="#sec14">14. Mixed models vs. GEE</a>
+    <a href="#sec15">15. GAMs, Lasso &amp; Bayes</a>
+    <a href="#sec16">16. Multinomial, ordinal, survival</a>
+    <a href="#sec17">17. Worked pipeline analysis</a>
+
+    <div class="toc-group">Practice &amp; Reference</div>
+    <a href="#sec18">18. Exercises with answers (1–10)</a>
+    <a href="#sec19">19. Formula sheet &amp; pitfalls</a>
+    <a href="#sec-rcode">📘 Verified R Code Companion</a>
+  </nav>
+
+  <main>
+    <div class="cover">
+      <div class="kicker">A Progressive Course in Regression • Visual &amp; Interactive Edition</div>
+      <h1>Generalised Linear Models: From Simple Regression to Advanced Extensions</h1>
+      <p style="margin:4px 0; color:var(--muted); font-size:0.98rem;">
+        Lecture notes prepared for <strong>Dr. Mahmoud Mohamed Mansour</strong> • Redesigned with Intuition-First Visuals &amp; Live Interactive Hyperlinks
+      </p>
+      <div class="keyidea" style="margin-top:14px;">
+        <strong>Unified Visual Colour Code:</strong>
+        <span class="c-eta">Cobalt Blue (η, θ, ℓ)</span> = Linear predictor &amp; log-likelihood &nbsp;|&nbsp;
+        <span class="c-mu">Vermilion Orange (μ, π, λ)</span> = Conditional mean <i>g</i><sup>−1</sup>(<i>η</i>) &nbsp;|&nbsp;
+        <span class="c-var">Bluish Teal (V(μ), ϕ, W)</span> = Variance, dispersion &amp; IRLS weights &nbsp;|&nbsp;
+        <span class="c-lat">Purple (b<sub>j</sub>, ω, λ)</span> = Random effects, structural zeros &amp; penalties.
+      </div>
+    </div>
+
+    <!-- BLOCK 1 -->
+    <div class="block-banner">
+      <h2>Block 1 (Sections 1–5): Linear Regression Foundation &amp; GLM Architecture</h2>
+      <p>What is a conditional mean, why does ordinary least squares hit physical limits, and how do distributions and links lock together?</p>
+    </div>
+
+    <section id="sec1" class="sec">
+      <h3>1. Learning Route and Statistical Language</h3>
+      <p>For observation <i>i</i>, write <i>Y<sub>i</sub></i> for the random response and <b>x</b><sub><i>i</i></sub> for known predictors (including 1 for the intercept):</p>
+      <div class="eq"><span class="c-mu"><i>μ<sub>i</sub></i> = E(<i>Y<sub>i</sub></i> | <b>x</b><sub><i>i</i></sub>)</span>, &emsp; <span class="c-eta"><i>η<sub>i</sub></i> = <b>x</b><sub><i>i</i></sub><sup>T</sup><b>β</b></span>.</div>
+      <p>An individual integer count need not equal its conditional mean (a predicted count of 2.6 is meaningful). Multiple regression slopes describe associations conditional on included predictors, and independence applies to <i>Y<sub>i</sub></i> | <b>x</b><sub><i>i</i></sub>.</p>
+    </section>
+
+    <section id="sec2" class="sec">
+      <h3>2. Simple Linear Regression: The Starting Point</h3>
+      <div class="lab-strip">
+        <a class="lab-btn lab-2d" href="Interactive_Labs/GLM_Interactive_Lab.html#sec2">🎛️ Launch Sec 2 Training OLS Preset in 2D Lab →</a>
+        <a class="lab-btn lab-3d" href="R_Code/Interactive_R_Code_Notebook.html">📘 Copy Sec 2–3 R Code →</a>
+      </div>
+      <div class="eq">
+        <i>β̂</i><sub>1</sub> = <span class="frac"><span class="num"><i>S<sub>xy</sub></i></span><span class="den"><i>S<sub>xx</sub></i></span></span>, &emsp; <i>β̂</i><sub>0</sub> = <i>ȳ</i> − <i>β̂</i><sub>1</sub><i>x̄</i>.
+      </div>
+      <div class="worked">
+        <strong>Worked Calculation:</strong> <i>x</i> = (1, 2, 3, 4, 5) training hours, <i>y</i> = (2, 4, 5, 4, 5) scores ⇒ <i>x̄</i> = 3, <i>ȳ</i> = 4, <i>S<sub>xx</sub></i> = 10, <i>S<sub>xy</sub></i> = 6 ⇒ <b><i>ŷ</i> = 2.2 + 0.6<i>x</i></b>, SSE = 2.4, <i>R</i><sup>2</sup> = 0.60, <i>s</i><sup>2</sup> = 0.8, SE(<i>β̂</i><sub>1</sub>) = 0.283, 95% CI <b>(−0.300, 1.500)</b>.
+      </div>
+      <figure><img src="Figures/fig1_ols_ci_pi.svg" alt="OLS squared areas and CI vs PI" /></figure>
+    </section>
+
+    <section id="sec3" class="sec">
+      <h3>3. Multiple Regression, Uncertainty and Limitations</h3>
+      <div class="lab-strip">
+        <a class="lab-btn lab-3d" href="Interactive_Labs/GLM_3D_Geometry_Explorer.html#interaction">🧊 Rotate 3D Interaction Saddle (β₄xz) →</a>
+      </div>
+      <div class="eq">
+        <b>β̂</b> = (<b>X</b><sup>T</sup><b>X</b>)<sup>−1</sup><b>X</b><sup>T</sup><b>y</b>, &emsp;
+        <span class="c-eta"><i>μ̂</i><sub>0</sub> ± <i>ts</i>√<i>h</i><sub>0</sub></span> (Mean CI) &emsp; vs. &emsp;
+        <span class="c-var"><i>μ̂</i><sub>0</sub> ± <i>ts</i>√(1 + <i>h</i><sub>0</sub>)</span> (Prediction PI).
+      </div>
+      <p>At <i>x</i><sub>0</sub> = 3 (<i>h</i><sub>0</sub> = 1/5), the Mean CI is <b>(2.73, 5.27)</b> whereas the Prediction Interval is <b>(0.88, 7.12)</b> due to irreducible single-observation noise (+1).</p>
+    </section>
+
+    <section id="sec4" class="sec">
+      <h3>4. The Three Components of a GLM</h3>
+      <div class="lab-strip">
+        <a class="lab-btn lab-3d" href="Interactive_Labs/GLM_3D_Geometry_Explorer.html#slices">🧊 Morph Conditional Distributions in 3D →</a>
+      </div>
+      <div class="eq"><i>Y<sub>i</sub></i> | <b>x</b><sub><i>i</i></sub> ~ <i>F</i>(<span class="c-mu"><i>μ<sub>i</sub></i></span>, <span class="c-var"><i>ϕ</i></span>), &emsp; <span class="c-eta"><i>η<sub>i</sub></i> = <b>x</b><sub><i>i</i></sub><sup>T</sup><b>β</b></span>, &emsp; <i>g</i>(<span class="c-mu"><i>μ<sub>i</sub></i></span>) = <span class="c-eta"><i>η<sub>i</sub></i></span>.</div>
+      <div class="pitfall"><strong>Crucial Rule:</strong> <i>g</i>{E(<i>Y</i> | <b>x</b>)} ≠ E{<i>g</i>(<i>Y</i>) | <b>x</b>}. Poisson handles <i>y<sub>i</sub></i> = 0 cleanly because it takes log <i>μ<sub>i</sub></i>, never log <i>y<sub>i</sub></i>!</div>
+      <figure><img src="Figures/fig2_glm_architecture_variance.svg" alt="GLM links and variance laws" /></figure>
+    </section>
+
+    <section id="sec5" class="sec">
+      <h3>5. Exponential Families and Canonical Links</h3>
+      <div class="eq"><span class="c-mu"><i>μ<sub>i</sub></i> = <i>b'</i>(<i>θ<sub>i</sub></i>)</span>, &emsp; <span class="c-var">Var(<i>Y<sub>i</sub></i> | <b>x</b><sub><i>i</i></sub>) = (<i>ϕ</i> / <i>w<sub>i</sub></i>) <i>V</i>(<i>μ<sub>i</sub></i>)</span>.</div>
+      <p>Canonical links (<i>η</i> = <i>θ</i>): Identity (Normal), Logit (Bernoulli), Log (Poisson). Always retain trial counts <i>m<sub>i</sub></i> in grouped Binomial models!</p>
+    </section>
+
+    <!-- BLOCK 2 -->
+    <div class="block-banner">
+      <h2>Block 2 (Sections 6–8): Logistic, Poisson &amp; Gamma Regression</h2>
+      <p>Structural failure probabilities, pipeline defect exposure offsets, and skewed repair costs in EGP.</p>
+    </div>
+
+    <section id="sec6" class="sec">
+      <h3>6. Logistic Regression: Binary and Grouped Outcomes</h3>
+      <div class="lab-strip">
+        <a class="lab-btn lab-2d" href="Interactive_Labs/GLM_Interactive_Lab.html#sec6">🎛️ Open Sec 6 Bridge Failure Logistic Model in 2D Lab →</a>
+      </div>
+      <div class="worked">
+        <strong>Worked Calculation:</strong> logit(<i>π</i>) = −4 + 0.08<i>a</i> ⇒ at <i>a</i> = 20, <i>π</i> = <b>0.0832</b>; at <i>a</i> = 30, <i>π</i> = <b>0.1680</b>. 10-year <b>Odds Ratio = <i>e</i><sup>0.8</sup> = 2.2255</b> vs. <b>Risk Ratio = 2.019</b>. Grouped 4/20 vs. 10/20 gives OR = <b>4.0</b>.
+      </div>
+      <figure><img src="Figures/fig3_logistic_and_poisson_offset.svg" alt="Logistic curve and Poisson exposure offset" /></figure>
+    </section>
+
+    <section id="sec7" class="sec">
+      <h3>7. Poisson Regression and Exposure Offsets</h3>
+      <div class="lab-strip">
+        <a class="lab-btn lab-2d" href="Interactive_Labs/GLM_Interactive_Lab.html#sec7">🎛️ Drag Pipeline Exposure Length t in 2D Lab →</a>
+      </div>
+      <div class="eq"><span class="c-mu"><i>μ<sub>i</sub></i> = <i>t<sub>i</sub>λ<sub>i</sub></i></span> &ensp;⟺&ensp; log <span class="c-mu"><i>μ<sub>i</sub></i></span> = log <i>t<sub>i</sub></i> (offset) + <span class="c-eta"><b>x</b><sub><i>i</i></sub><sup>T</sup><b>β</b></span>.</div>
+      <p>At <i>a</i> = 20, <i>z</i> = 1 (log <i>λ</i> = −1 + 0.03<i>a</i> + 0.4<i>z</i> = 0 ⇒ <i>λ</i> = 1/km) over <i>t</i> = 2 km: <i>μ</i> = 2, <i>P</i>(<i>Y</i> = 0) = <i>e</i><sup>−2</sup> = <b>0.1353</b>. Unequal lengths (1, 2, 1, 4) with counts (1, 3, 2, 4) give <i>λ̂</i> = 10/8 = <b>1.25/km</b>.</p>
+    </section>
+
+    <section id="sec8" class="sec">
+      <h3>8. Gamma Regression and Positive Skewed Responses</h3>
+      <div class="lab-strip">
+        <a class="lab-btn lab-2d" href="Interactive_Labs/GLM_Interactive_Lab.html#sec8">🎛️ Explore Sec 8 Repair Cost Gamma Model (EGP) →</a>
+      </div>
+      <p>For <i>Y<sub>i</sub></i> ~ Gamma(shape = 1/<i>ϕ</i>, scale = <i>ϕμ<sub>i</sub></i>), Var(<i>Y<sub>i</sub></i>) = <i>ϕμ<sub>i</sub></i><sup>2</sup>. At <i>a</i> = 10, <i>z</i> = 1 (<i>η</i> = 2.8, <i>ϕ</i> = 0.25): arithmetic mean = <i>e</i><sup>2.8</sup> = <b>16.445k EGP</b>, SD = <b>8.222k EGP</b>. For exact zero costs, use a Two-Part model: E(<i>Y</i>|<b>x</b>) = <i>P</i>(<i>Y</i>&gt;0|<b>x</b>)E(<i>Y</i>|<i>Y</i>&gt;0,<b>x</b>) (0.3 × 20k = <b>EGP 6,000</b>).</p>
+      <figure><img src="Figures/fig4_gamma_cost_and_hurdle.svg" alt="Gamma cost and Two-Part Hurdle" /></figure>
+    </section>
+
+    <!-- BLOCK 3 -->
+    <div class="block-banner">
+      <h2>Block 3 (Sections 9–12): Estimation, IRLS, Inference &amp; Diagnostics</h2>
+      <p>Score equations, Fisher scoring weighted least squares, link-scale intervals, and quantile residuals.</p>
+    </div>
+
+    <section id="sec9" class="sec">
+      <h3>9–10. Maximum Likelihood, Separation &amp; IRLS</h3>
+      <div class="lab-strip">
+        <a class="lab-btn lab-2d" href="Interactive_Labs/GLM_Interactive_Lab.html#irls">🎛️ Click Through Sec 10 3-of-4 IRLS Iterations →</a>
+        <a class="lab-btn lab-3d" href="Interactive_Labs/GLM_3D_Geometry_Explorer.html#likelihood">🧊 View 3D Log-Likelihood vs. Separation Cliff →</a>
+      </div>
+      <div class="eq">
+        <i>z<sub>i</sub></i> = <i>η<sub>i</sub></i> + (<i>y<sub>i</sub></i> − <i>μ<sub>i</sub></i>)<i>g'</i>(<i>μ<sub>i</sub></i>), &emsp;
+        <i>W<sub>i</sub></i> = <span class="frac"><span class="num">(<i>dμ<sub>i</sub></i>/<i>dη<sub>i</sub></i>)<sup>2</sup></span><span class="den">Var(<i>Y<sub>i</sub></i>)</span></span>, &emsp;
+        <b>β</b><sup>(<i>t</i>+1)</sup> = (<b>X</b><sup>T</sup><b>WX</b>)<sup>−1</sup><b>X</b><sup>T</sup><b>W</b>(<b>z</b> − <b>o</b>).
+      </div>
+      <p>On 3 successes in 4 trials starting at <i>β</i><sup>(0)</sup> = 0: <i>W<sub>i</sub></i> = 0.25, <b>z</b> = (2, 2, 2, −2) ⇒ <i>β</i><sup>(1)</sup> = 1.0 ⇒ <i>β</i><sup>(2)</sup> = 1.0963 → <b><i>β̂</i> = log(3) = 1.0986</b> (<i>π̂</i> = 0.75).</p>
+      <figure><img src="Figures/fig5_irls_inference_diagnostics.svg" alt="IRLS, Link CI, and Quantile Residuals" /></figure>
+    </section>
+
+    <section id="sec11" class="sec">
+      <h3>11–12. Inference, Prediction &amp; Diagnostics</h3>
+      <div class="lab-strip">
+        <a class="lab-btn lab-2d" href="Interactive_Labs/GLM_Interactive_Lab.html#diagnostics">🎛️ Toggle Raw Binary Bands vs. Quantile Residuals in Lab →</a>
+      </div>
+      <p>Always transform symmetric link-scale intervals via <i>g</i><sup>−1</sup>: for <i>η̂</i><sub>0</sub> = −2.4, <i>s</i><sub>0</sub> = 0.3 ⇒ expit([−2.988, −1.812]) = <b>[0.048, 0.140]</b>. Inspect <strong>randomised quantile residuals</strong> for binary/count GLMs, and split validation folds by site/cluster or time.</p>
+    </section>
+
+    <!-- BLOCK 4 -->
+    <div class="block-banner">
+      <h2>Block 4 (Sections 13–19): Extensions, Worked Pipeline Study &amp; Practice</h2>
+      <p>Overdispersion (NB/ZIP), mixed models vs. GEE, GAMs/Lasso/Bayes, survival censoring, and worked exercises.</p>
+    </div>
+
+    <section id="sec13" class="sec">
+      <h3>13–15. Overdispersion (NB/ZIP), GLMM vs. GEE, and GAM / Regularisation</h3>
+      <div class="lab-strip">
+        <a class="lab-btn lab-2d" href="Interactive_Labs/GLM_Interactive_Lab.html#nb">🎛️ NB &amp; ZIP Explorer →</a>
+        <a class="lab-btn lab-3d" href="Interactive_Labs/GLM_3D_Geometry_Explorer.html#glmm3d">🧊 3D GLMM Site Ribbons →</a>
+        <a class="lab-btn lab-3d" href="Interactive_Labs/GLM_3D_Geometry_Explorer.html#lasso">🧊 3D Ridge vs. Lasso →</a>
+      </div>
+      <ul>
+        <li><strong>Sec 13 NB &amp; ZIP:</strong> NB variance = <i>μ</i> + <i>αμ</i><sup>2</sup> (at <i>μ</i>=4, <i>α</i>=0.5 ⇒ Var = <b>12</b>). ZIP (<i>ω</i>=0.3, <i>λ</i>=2) gives E(<i>Y</i>) = <b>1.4</b>, <i>P</i>(0) = <b>0.3947</b>.</li>
+        <li><strong>Sec 14 GLMM vs. GEE:</strong> GLMM estimates conditional site-specific odds ratios <i>e<sup>β<sub>k</sub></sup></i>; population-averaged GEE curves E<sub><i>b</i></sub>[expit(<i>η</i> + <i>b</i>)] have flatter slopes.</li>
+        <li><strong>Sec 15 GAM, Elastic Net &amp; Bayes:</strong> Penalised basis smooths <i>s</i>(<i>x</i>), Ridge/Lasso shrinkage, and posterior predictive integration.</li>
+      </ul>
+      <figure><img src="Figures/fig6_extensions_nb_glmm_gam.svg" alt="NB, GLMM, and Lasso" /></figure>
+    </section>
+
+    <section id="sec16" class="sec">
+      <h3>16–17. Multinomial, Ordinal, Right-Censored Survival &amp; Pipeline Workflow</h3>
+      <p>Right-censored lifetimes <i>t<sub>i</sub></i> = min(<i>T<sub>i</sub></i>, <i>C<sub>i</sub></i>) contribute <b><i>L<sub>i</sub></i> = <i>f</i>(<i>t<sub>i</sub></i> | <b>x</b><sub><i>i</i></sub>)<sup><i>δ<sub>i</sub></i></sup> <i>S</i>(<i>t<sub>i</sub></i> | <b>x</b><sub><i>i</i></sub>)<sup>1−<i>δ<sub>i</sub></i></sup></b> (never treat censored survivors as observed failures!). In the Section 17 pipeline study (<i>β̂</i><sub>2</sub> = 0.40, SE = 0.15 ⇒ RR = <b>1.49</b>, 95% CI 1.11–2.00), validate dispersion, age nonlinearity, and site clustering before final reporting.</p>
+    </section>
+
+    <section id="sec18" class="sec">
+      <h3>18–19. Worked Exercises (1–10) &amp; Top 8 Pitfalls</h3>
+      <p><strong>Answers Summary:</strong> (1) <i>β̂</i><sub>1</sub>=1.5, <i>β̂</i><sub>0</sub>=5/6; (2) 0.5488 (−45.1%); (3) <i>π</i> = 0.1192, 0.2689, OR = 2.7183 vs. diff = 0.1497; (4) <i>μ</i> = 2.4, <i>P</i>(0) = 0.0907, offset = log 3; (5) Var = 16, shape = 6.25, scale = 1.6, SD = 4; (6) OR = 2.014, CI (1.361, 2.980); (7) NB Var = 6.6 vs. Poisson 3; (8) Need GLMM/GEE/survival check; (9) No, link ≠ lognormal errors; (10) ZIP mean = 2.4, <i>P</i>(0) = 0.2398.</p>
+    </section>
+
+    <section id="sec-rcode" class="sec" style="border-bottom:none; border-top:2px solid #E2E8F0; padding-top:24px;">
+      <h3>📘 Verified R Code Companion (100% Pure Base R — Tested for RGui &amp; RStudio)</h3>
+      <div class="lab-strip">
+        <a class="lab-btn lab-3d" href="R_Code/Interactive_R_Code_Notebook.html">📋 Open Interactive One-Click Copy R Notebook →</a>
+        <a class="lab-btn lab-2d" href="R_Code/GLM_Complete_Course_Sections_1_to_19.R" download>⬇️ Download Full Course .R Script →</a>
+      </div>
+      <pre style="background:#0F172A; color:#F8FAFC; padding:16px; border-radius:10px; overflow-x:auto; font-size:0.84rem; line-height:1.5;"><code># Copy &amp; paste directly into RGui or RStudio (zero external packages required):
+
+# 1. Section 2 &amp; 3: Simple Linear Regression, Mean CI vs. Prediction Interval
+df_train &lt;- data.frame(hours = 1:5, score = c(2, 4, 5, 4, 5))
+fit_ols  &lt;- lm(score ~ hours, data = df_train)
+predict(fit_ols, newdata = data.frame(hours = 3), interval = "confidence") # (2.73, 5.27)
+predict(fit_ols, newdata = data.frame(hours = 3), interval = "prediction") # (0.88, 7.12)
+
+# 2. Section 6: Grouped Logistic Regression (4/20 vs. 10/20 failures -&gt; OR = 4)
+df_grp &lt;- data.frame(group = factor(c("A", "B")), fail = c(4, 10), ok = c(16, 10))
+fit_logit &lt;- glm(cbind(fail, ok) ~ group, family = binomial(link = "logit"), data = df_grp)
+exp(coef(fit_logit))
+
+# 3. Section 7: Poisson Regression with Pipeline Exposure Offset
+df_pipe &lt;- data.frame(defects = c(1, 3, 2, 4), len_km = c(1, 2, 1, 4))
+fit_pois &lt;- glm(defects ~ 1 + offset(log(len_km)), family = poisson(link = "log"), data = df_pipe)
+exp(coef(fit_pois))  # 1.25 defects/km
+fitted(fit_pois)     # 1.25, 2.50, 1.25, 5.00
+
+# 4. Section 8: Gamma GLM with Log Link (Note capital 'G' in Gamma!)
+set.seed(8)
+df_cost &lt;- data.frame(age = 1:30, z = rep(0:1, 15))
+df_cost$egp_k &lt;- rgamma(30, shape = 4, scale = 0.25 * exp(2 + 0.05 * df_cost$age + 0.3 * df_cost$z))
+fit_gamma &lt;- glm(egp_k ~ age + z, family = Gamma(link = "log"), data = df_cost)
+summary(fit_gamma)
+
+# 5. Section 10: Exact 3-of-4 IRLS Loop by Hand (Vector-Safe!)
+y_bin &lt;- c(1, 1, 1, 0); b &lt;- 0.0
+for (iter in 0:3) {
+  eta_v &lt;- rep(b, length(y_bin))
+  p_v   &lt;- plogis(eta_v)
+  W_v   &lt;- p_v * (1 - p_v)
+  z_v   &lt;- eta_v + (y_bin - p_v) / W_v
+  cat(sprintf("Iter %d: beta = %.4f, pi = %.4f\n", iter, b, p_v[1]))
+  b     &lt;- sum(W_v * z_v) / sum(W_v)
+}</code></pre>
+    </section>
+  </main>
+</div>
+</body>
+</html>

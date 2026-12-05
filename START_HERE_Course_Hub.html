@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>START HERE — Generalised Linear Models Course Hub</title>
+<style>
+  :root { --eta: #0072B2; --mu: #D55E00; --var: #009E73; --lat: #863B67; --ink: #0F172A; --muted: #475569; --bg: #F1F5F9; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--ink); padding: 26px 18px; }
+  .wrap { max-width: 1140px; margin: 0 auto; }
+  .hero {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #0284C7 100%);
+    color: #FFF; border-radius: 16px; padding: 34px 36px; margin-bottom: 22px; box-shadow: 0 8px 24px rgba(15,23,42,0.14);
+  }
+  .hero h1 { margin: 6px 0 10px 0; font-size: 2rem; }
+  .hero p { margin: 0 0 20px 0; color: #E0F2FE; max-width: 780px; line-height: 1.55; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .cta {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px;
+    font-weight: 700; font-size: 0.92rem; text-decoration: none;
+  }
+  .cta-primary { background: #EA580C; color: #FFF; }
+  .cta-secondary { background: #FFF; color: #0F172A; }
+  .cta-3d { background: rgba(255,255,255,0.14); color: #FFF; border: 1px solid rgba(255,255,255,0.35); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: #FFF; border: 1px solid #CBD5E1; border-radius: 14px; padding: 22px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); }
+  .card h2 { margin: 0 0 6px 0; font-size: 1.15rem; }
+  .sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+  .links { display: flex; flex-direction: column; gap: 7px; font-size: 0.88rem; }
+  .links a {
+    display: flex; justify-content: space-between; align-items: center; padding: 8px 12px;
+    border-radius: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; color: var(--ink); text-decoration: none; font-weight: 600;
+  }
+  .links a:hover { background: #EFF6FF; border-color: #93C5FD; color: var(--eta); }
+  .pill { font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; background: #E2E8F0; color: #334155; }
+  .pill.lab { background: #FFEDD5; color: #9A3412; }
+  .pill.d3 { background: #DBEAFE; color: #1E40AF; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div style="font-size:0.8rem; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#7DD3FC;">Complete Self-Contained Teaching &amp; Study Package</div>
+    <h1>Generalised Linear Models: Visual &amp; Interactive Course Hub</h1>
+    <p>
+      Lecture notes prepared for <strong>Dr. Mahmoud Mohamed Mansour</strong> (Sections 1–19), organised into four progressive learning blocks with embedded vector figures, offline 2D parameter sandboxes, mouse-rotatable 3D geometric models, and one-click copy-ready R scripts.
+    </p>
+    <div class="cta-row">
+      <a class="cta cta-primary" href="Lecture_Notes_Visual_Edition.html">📖 Read Visual Lecture Notes (Sections 1–19)</a>
+      <a class="cta cta-secondary" href="Interactive_Labs/GLM_Interactive_Lab.html">🎛️ Launch 4-Tab 2D Interactive Lab</a>
+      <a class="cta cta-3d" href="Interactive_Labs/GLM_3D_Geometry_Explorer.html">🧊 Launch 3D Geometry Explorer</a>
+      <a class="cta cta-3d" href="R_Code/Interactive_R_Code_Notebook.html">📘 Copy-Ready R Code Notebook</a>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Block 1: Foundation &amp; GLM Structure (Sec 1–5)</h2>
+      <div class="sub">Conditional means, least-squares areas, CI vs. PI, links &amp; exponential-family variance</div>
+      <div class="links">
+        <a href="Lecture_Notes_Visual_Edition.html#sec1"><span>Sec 1–2: Conditional Mean &amp; Simple Linear Regression</span><span class="pill">Notes</span></a>
+        <a href="Interactive_Labs/GLM_Interactive_Lab.html#sec2"><span>🎛️ Interactive: Training Hours OLS Preset</span><span class="pill lab">2D Lab</span></a>
+        <a href="Lecture_Notes_Visual_Edition.html#sec3"><span>Sec 3: Multiple Regression, Interactions &amp; Mean CI vs. PI</span><span class="pill">Notes</span></a>
+        <a href="Interactive_Labs/GLM_3D_Geometry_Explorer.html#interaction"><span>🧊 3D Model: Interaction Saddle Surface (β₄xz)</span><span class="pill d3">3D Lab</span></a>
+        <a href="Lecture_Notes_Visual_Edition.html#sec4"><span>Sec 4–5: Three GLM Components &amp; Exponential Families</span><span class="pill">Notes</span></a>
+        <a href="Interactive_Labs/GLM_3D_Geometry_Explorer.html#slices"><span>🧊 3D Model: Standing Conditional Distribution Slices</span><span class="pill d3">3D Lab</span></a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Block 2: Core Engineering GLMs (Sec 6–8)</h2>
+      <div class="sub">Binary structural failure, pipeline defect offsets &amp; skewed EGP repair costs</div>
+      <div class="links">
+        <a href="Lecture_Notes_Visual_Edition.html#sec6"><span>Sec 6: Logistic Regression (OR 2.2255 vs. RR 2.019)</span><span class="pill">Notes</span></a>
+        <a href="Interactive_Labs/GLM_Interactive_Lab.html#sec6"><span>🎛️ Interactive: Bridge Failure Logistic S-Curve</span><span class="pill lab">2D Lab</span></a>
+        <a href="Lecture_Notes_Visual_Edition.html#sec7"><span>Sec 7: Poisson Regression &amp; Pipeline Exposure Offsets</span><span class="pill">Notes</span></a>
+        <a href="Interactive_Labs/GLM_Interactive_Lab.html#sec7"><span>🎛️ Interactive: Pipeline Exposure Offset Slider (t km)</span><span class="pill lab">2D Lab</span></a>
+        <a href="Lecture_Notes_Visual_Edition.html#sec8"><span>Sec 8: Gamma Repair Costs (EGP) &amp; Two-Part Hurdle</span><span class="pill">Notes</span></a>
+        <a href="Interactive_Labs/GLM_Interactive_Lab.html#sec8"><span>🎛️ Interactive: Skewed Repair Cost Gamma Model</span><span class="pill lab">2D Lab</span></a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Block 3: Estimation, IRLS &amp; Diagnostics (Sec 9–12)</h2>
+      <div class="sub">Score equations, Fisher scoring IRLS, link-scale intervals &amp; quantile residuals</div>
+      <div class="links">
+        <a href="Lecture_Notes_Visual_Edition.html#sec9"><span>Sec 9–10: Maximum Likelihood, Separation &amp; IRLS</span><span class="pill">Notes</span></a>
+        <a href="Interactive_Labs/GLM_3D_Geometry_Explorer.html#likelihood"><span>🧊 3D Model: Log-Likelihood Peak vs. Separation Cliff</span><span class="pill d3">3D Lab</span></a>
+        <a href="Interactive_Labs/GLM_Interactive_Lab.html#irls"><span>🎛️ Interactive: Step-by-Step 3-of-4 IRLS Stepper</span><span class="pill lab">2D Lab</span></a>
+        <a href="Lecture_Notes_Visual_Edition.html#sec11"><span>Sec 11–12: Link-Scale Intervals, Deviance &amp; Diagnostics</span><span class="pill">Notes</span></a>
+        <a href="Interactive_Labs/GLM_Interactive_Lab.html#diagnostics"><span>🎛️ Interactive: Binary Bands → Randomised Quantile Residuals</span><span class="pill lab">2D Lab</span></a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Block 4: Extensions, Workflow &amp; Practice (Sec 13–19)</h2>
+      <div class="sub">NB/ZIP counts, GLMM vs. GEE, GAMs/Lasso, survival censoring &amp; worked exercises</div>
+      <div class="links">
+        <a href="Lecture_Notes_Visual_Edition.html#sec13"><span>Sec 13: Overdispersion, Negative Binomial &amp; ZIP</span><span class="pill">Notes</span></a>
+        <a href="Interactive_Labs/GLM_Interactive_Lab.html#nb"><span>🎛️ Interactive: NB (α) &amp; Zero-Inflation (ω) Explorer</span><span class="pill lab">2D Lab</span></a>
+        <a href="Lecture_Notes_Visual_Edition.html#sec14"><span>Sec 14: Mixed Models (GLMM) vs. Marginal GEE</span><span class="pill">Notes</span></a>
+        <a href="Interactive_Labs/GLM_3D_Geometry_Explorer.html#glmm3d"><span>🧊 3D Model: Site Ribbon Stack &amp; Marginal Attenuation</span><span class="pill d3">3D Lab</span></a>
+        <a href="Interactive_Labs/GLM_3D_Geometry_Explorer.html#lasso"><span>🧊 3D Model: Ridge L₂ Sphere vs. Lasso L₁ Diamond</span><span class="pill d3">3D Lab</span></a>
+        <a href="R_Code/Interactive_R_Code_Notebook.html"><span>📘 R Code Notebook (One-Click Copy for RGui / RStudio)</span><span class="pill d3">R Code</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>R Scripts &amp; Supporting Assets</h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:8px; font-size:0.85rem;">
+      <a href="R_Code/Interactive_R_Code_Notebook.html" style="color:var(--eta); font-weight:700;">📘 Interactive Copy-Ready R Notebook (.html)</a>
+      <a href="R_Code/GLM_Complete_Course_Sections_1_to_19.R" download style="color:var(--eta); font-weight:700;">⬇️ Download Full Course R Script (.R)</a>
+      <a href="R_Code/GLM_Generate_All_Figures_BaseR.R" download style="color:var(--eta); font-weight:700;">⬇️ Download Base-R Plot Script (.R)</a>
+      <a href="GLM_Lecture_Notes_Sections_1_to_19.md" style="color:#334155; font-weight:600;">📝 Markdown Source Edition (.md)</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>
